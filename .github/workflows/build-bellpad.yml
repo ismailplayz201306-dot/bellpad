@@ -15,20 +15,13 @@ jobs:
       - name: Install build dependencies
         run: brew install cmake ninja ripgrep sdl2
 
-      - name: Build BellPad iOS IPA
+      - name: Build and package unsigned IPA
         run: |
           chmod +x scripts/*.sh
-          if [ -f "./scripts/build-ios-ipa.sh" ]; then
-            ./scripts/build-ios-ipa.sh
-          elif [ -f "./scripts/build-aurora-game-ios.sh" ]; then
-            ./scripts/build-aurora-game-ios.sh
-          else
-            ls -la scripts/
-            exit 1
-          fi
+          ./scripts/package-unsigned-ipa.sh
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: BellPad-unsigned-ipa
-          path: "**/*.ipa"
+          name: Bellpad-unsigned-ipa
+          path: dist/Bellpad-unsigned.ipa
