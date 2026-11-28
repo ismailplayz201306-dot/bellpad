@@ -1,0 +1,34 @@
+name: Build BellPad iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout BellPad with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: brew install cmake ninja ripgrep sdl2
+
+      - name: Build BellPad iOS IPA
+        run: |
+          chmod +x scripts/*.sh
+          if [ -f "./scripts/build-ios-ipa.sh" ]; then
+            ./scripts/build-ios-ipa.sh
+          elif [ -f "./scripts/build-aurora-game-ios.sh" ]; then
+            ./scripts/build-aurora-game-ios.sh
+          else
+            ls -la scripts/
+            exit 1
+          fi
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: BellPad-unsigned-ipa
+          path: "**/*.ipa"
